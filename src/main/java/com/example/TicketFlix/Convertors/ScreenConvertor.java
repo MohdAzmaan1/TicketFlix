@@ -1,8 +1,8 @@
-package com.example.TicketFlix.Convertors;
+package com.example.TicketFlix.convertors;
 
-import com.example.TicketFlix.EntryDTOs.ScreenEntryDTO;
-import com.example.TicketFlix.Models.Screen;
-import com.example.TicketFlix.Response.ScreenResponseDTO;
+import com.example.TicketFlix.entrydtos.ScreenEntryDTO;
+import com.example.TicketFlix.models.Screen;
+import com.example.TicketFlix.response.ScreenResponseDTO;
 
 public class ScreenConvertor {
 
@@ -28,10 +28,10 @@ public class ScreenConvertor {
         // Calculate seat counts from theaterSeatsList
         if (screen.getTheaterSeatsList() != null) {
             long classicCount = screen.getTheaterSeatsList().stream()
-                    .filter(seat -> seat.getSeatType() == com.example.TicketFlix.Genres.SeatType.CLASSIC)
+                    .filter(seat -> seat.getSeatType() == com.example.TicketFlix.genres.SeatType.CLASSIC)
                     .count();
             long premiumCount = screen.getTheaterSeatsList().stream()
-                    .filter(seat -> seat.getSeatType() == com.example.TicketFlix.Genres.SeatType.PREMIUM)
+                    .filter(seat -> seat.getSeatType() == com.example.TicketFlix.genres.SeatType.PREMIUM)
                     .count();
             screenResponseDTO.setClassicSeatsCount((int) classicCount);
             screenResponseDTO.setPremiumSeatsCount((int) premiumCount);

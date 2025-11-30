@@ -1,14 +1,14 @@
-package com.example.TicketFlix.Service;
+package com.example.TicketFlix.service;
 
-import com.example.TicketFlix.EntryDTOs.LoginRequestDTO;
-import com.example.TicketFlix.EntryDTOs.UserEntryDTO;
-import com.example.TicketFlix.Exception.AuthenticationException;
-import com.example.TicketFlix.Exception.BusinessException;
-import com.example.TicketFlix.Exception.ValidationException;
-import com.example.TicketFlix.Models.User;
-import com.example.TicketFlix.Repository.UserRepository;
-import com.example.TicketFlix.Response.AuthResponseDTO;
-import com.example.TicketFlix.Validation.PasswordValidator;
+import com.example.TicketFlix.entrydtos.LoginRequestDTO;
+import com.example.TicketFlix.entrydtos.UserEntryDTO;
+import com.example.TicketFlix.exception.AuthenticationException;
+import com.example.TicketFlix.exception.BusinessException;
+import com.example.TicketFlix.exception.ValidationException;
+import com.example.TicketFlix.models.User;
+import com.example.TicketFlix.repository.UserRepository;
+import com.example.TicketFlix.response.AuthResponseDTO;
+import com.example.TicketFlix.validation.PasswordValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;

@@ -1,7 +1,7 @@
-package com.example.TicketFlix.Convertors;
+package com.example.TicketFlix.convertors;
 
-import com.example.TicketFlix.Models.Ticket;
-import com.example.TicketFlix.Response.TicketResponseDTO;
+import com.example.TicketFlix.models.Ticket;
+import com.example.TicketFlix.response.TicketResponseDTO;
 
 public class TicketConvertor {
 

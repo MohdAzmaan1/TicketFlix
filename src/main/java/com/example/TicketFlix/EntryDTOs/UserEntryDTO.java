@@ -1,6 +1,6 @@
-package com.example.TicketFlix.EntryDTOs;
+package com.example.TicketFlix.entrydtos;
 
-import com.example.TicketFlix.Models.User;
+import com.example.TicketFlix.models.User;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

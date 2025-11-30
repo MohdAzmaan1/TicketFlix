@@ -1,6 +1,6 @@
-package com.example.TicketFlix.Repository;
+package com.example.TicketFlix.repository;
 
-import com.example.TicketFlix.Models.Screen;
+import com.example.TicketFlix.models.Screen;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;

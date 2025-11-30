@@ -1,4 +1,4 @@
-package com.example.TicketFlix.Models;
+package com.example.TicketFlix.models;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -58,4 +58,3 @@ public class Payment {
         SUCCESS, FAILED, PENDING, REFUNDED
     }
 }
-

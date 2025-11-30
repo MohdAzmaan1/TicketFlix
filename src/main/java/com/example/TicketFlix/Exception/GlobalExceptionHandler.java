@@ -1,6 +1,6 @@
-package com.example.TicketFlix.Exception;
+package com.example.TicketFlix.exception;
 
-import com.example.TicketFlix.Response.ApiResponse;
+import com.example.TicketFlix.response.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

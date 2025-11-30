@@ -1,13 +1,13 @@
-package com.example.TicketFlix.Service;
+package com.example.TicketFlix.service;
 
-import com.example.TicketFlix.Convertors.ShowConvertor;
-import com.example.TicketFlix.EntryDTOs.ShowEntryDTO;
-import com.example.TicketFlix.Genres.SeatType;
-import com.example.TicketFlix.Kafka.KafkaProducerService;
-import com.example.TicketFlix.Models.*;
-import com.example.TicketFlix.Repository.MovieRepository;
-import com.example.TicketFlix.Repository.ShowRepository;
-import com.example.TicketFlix.Repository.TheaterRepository;
+import com.example.TicketFlix.convertors.ShowConvertor;
+import com.example.TicketFlix.entrydtos.ShowEntryDTO;
+import com.example.TicketFlix.genres.SeatType;
+import com.example.TicketFlix.kafka.KafkaProducerService;
+import com.example.TicketFlix.models.*;
+import com.example.TicketFlix.repository.MovieRepository;
+import com.example.TicketFlix.repository.ShowRepository;
+import com.example.TicketFlix.repository.TheaterRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -32,7 +32,7 @@ public class ShowService {
     ShowRepository showRepository;
 
     @Autowired
-    com.example.TicketFlix.Repository.ScreenRepository screenRepository;
+    com.example.TicketFlix.repository.ScreenRepository screenRepository;
 
     @Autowired
     RedisTemplate<String, String> redisTemplate;
@@ -60,12 +60,12 @@ public class ShowService {
             throw new Exception("Screen ID is required");
         }
         
-        Optional<com.example.TicketFlix.Models.Screen> screenOptional = screenRepository.findById(showEntryDTO.getScreenId());
+        Optional<com.example.TicketFlix.models.Screen> screenOptional = screenRepository.findById(showEntryDTO.getScreenId());
         if (screenOptional.isEmpty()) {
             throw new Exception("Screen not found with id: " + showEntryDTO.getScreenId());
         }
 
-        com.example.TicketFlix.Models.Screen screen = screenOptional.get();
+        com.example.TicketFlix.models.Screen screen = screenOptional.get();
         if (screen.getTheater().getId() != showEntryDTO.getTheaterId()) {
             throw new Exception("Screen does not belong to the specified theater");
         }
@@ -186,11 +186,11 @@ public class ShowService {
         Theater theater = theaterOptional.get();
 
         // Validate and get screen
-        Optional<com.example.TicketFlix.Models.Screen> screenOptional = screenRepository.findById(showEntryDTO.getScreenId());
+        Optional<com.example.TicketFlix.models.Screen> screenOptional = screenRepository.findById(showEntryDTO.getScreenId());
         if (screenOptional.isEmpty()) {
             throw new RuntimeException("Screen not found with id: " + showEntryDTO.getScreenId());
         }
-        com.example.TicketFlix.Models.Screen screen = screenOptional.get();
+        com.example.TicketFlix.models.Screen screen = screenOptional.get();
 
         //Setting the attribute of foreign key
         show.setMovie(movie);
@@ -225,7 +225,7 @@ public class ShowService {
         return "The show has been added successfully";
     }
 
-    private List<ShowSeat> createShowSeatEntity(ShowEntryDTO showEntryDTO, Show show, com.example.TicketFlix.Models.Screen screen){
+    private List<ShowSeat> createShowSeatEntity(ShowEntryDTO showEntryDTO, Show show, com.example.TicketFlix.models.Screen screen){
         //Now the goal is to create the ShowSeatEntity
         //We need to set its attribute from Screen's seats (not Theater's seats)
 

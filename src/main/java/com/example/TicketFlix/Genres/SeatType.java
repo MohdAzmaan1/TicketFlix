@@ -1,4 +1,4 @@
-package com.example.TicketFlix.Genres;
+package com.example.TicketFlix.genres;
 
 public enum SeatType {
     RECLINER,

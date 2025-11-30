@@ -1,25 +1,26 @@
-package com.example.TicketFlix.Service;
+package com.example.TicketFlix.service;
 
-import com.example.TicketFlix.Convertors.TicketConvertor;
-import com.example.TicketFlix.EntryDTOs.DeleteTicketEntryDTO;
-import com.example.TicketFlix.EntryDTOs.TicketEntryDTO;
-import com.example.TicketFlix.Exception.BusinessException;
-import com.example.TicketFlix.Exception.ConcurrencyException;
-import com.example.TicketFlix.Exception.ResourceNotFoundException;
-import com.example.TicketFlix.Exception.ValidationException;
-import com.example.TicketFlix.Kafka.KafkaProducerService;
-import com.example.TicketFlix.Models.Show;
-import com.example.TicketFlix.Models.ShowSeat;
-import com.example.TicketFlix.Models.Ticket;
-import com.example.TicketFlix.Models.User;
-import com.example.TicketFlix.Repository.ShowRepository;
-import com.example.TicketFlix.Repository.TicketRepository;
-import com.example.TicketFlix.Repository.UserRepository;
-import com.example.TicketFlix.Response.TicketResponseDTO;
+import com.example.TicketFlix.convertors.TicketConvertor;
+import com.example.TicketFlix.entrydtos.DeleteTicketEntryDTO;
+import com.example.TicketFlix.entrydtos.TicketEntryDTO;
+import com.example.TicketFlix.exception.BusinessException;
+import com.example.TicketFlix.exception.ConcurrencyException;
+import com.example.TicketFlix.exception.ResourceNotFoundException;
+import com.example.TicketFlix.exception.ValidationException;
+import com.example.TicketFlix.kafka.KafkaProducerService;
+import com.example.TicketFlix.models.Show;
+import com.example.TicketFlix.models.ShowSeat;
+import com.example.TicketFlix.models.Ticket;
+import com.example.TicketFlix.models.User;
+import com.example.TicketFlix.repository.ShowRepository;
+import com.example.TicketFlix.repository.TicketRepository;
+import com.example.TicketFlix.repository.UserRepository;
+import com.example.TicketFlix.response.TicketResponseDTO;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,44 +33,40 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
- * Improved TicketService with better concurrency handling, validation, and error management
+ * Improved TicketService with better concurrency handling, validation, and
+ * error management
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class TicketService {
 
-    @Autowired
-    private TicketRepository ticketRepository;
-
-    @Autowired
-    private ShowRepository showRepository;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private RedissonClient redissonClient;
-
-    @Autowired
-    private RedisService redisService;
-
-    @Autowired
-    private KafkaProducerService kafkaProducerService;
-
-    @Autowired
-    private RedisTemplate<String, String> redisTemplate;
+    private final TicketRepository ticketRepository;
+    private final ShowRepository showRepository;
+    private final UserRepository userRepository;
+    private final RedissonClient redissonClient;
+    private final RedisService redisService;
+    private final KafkaProducerService kafkaProducerService;
+    private final RedisTemplate<String, String> redisTemplate;
 
     private static final String TICKET_CACHE_KEY = "ticket::";
     private static final String USER_TICKETS_CACHE_KEY = "user-tickets::";
     private static final String SHOW_TICKETS_CACHE_KEY = "show-tickets::";
-    private static final int CACHE_TTL_HOURS = 12;
-    private static final long LOCK_WAIT_TIME = 10;
-    private static final long LOCK_LEASE_TIME = 30;
+
+    @Value("${app.cache.ttl-hours:12}")
+    private int cacheTtlHours;
+
+    @Value("${app.lock.wait-time:10}")
+    private long lockWaitTime;
+
+    @Value("${app.lock.lease-time:30}")
+    private long lockLeaseTime;
 
     /**
      * Book tickets with improved concurrency control
      */
-    public String addTicket(TicketEntryDTO ticketEntryDTO) throws ValidationException, ConcurrencyException, BusinessException {
+    public String addTicket(TicketEntryDTO ticketEntryDTO)
+            throws ValidationException, ConcurrencyException, BusinessException {
         validateTicketBookingRequest(ticketEntryDTO);
 
         List<String> requestedSeats = ticketEntryDTO.getRequestedSeats();
@@ -84,7 +81,8 @@ public class TicketService {
         try {
             // Acquire locks in sorted order to prevent deadlocks
             if (!acquireSeatsLocks(sortedSeats, lockKeyPrefix, locks)) {
-                throw new ConcurrencyException("Unable to acquire locks for seats: " + String.join(", ", requestedSeats));
+                throw new ConcurrencyException(
+                        "Unable to acquire locks for seats: " + String.join(", ", requestedSeats));
             }
 
             // Validate seat availability
@@ -109,11 +107,13 @@ public class TicketService {
     /**
      * Cancel ticket with improved validation
      */
-    public String cancelTicket(DeleteTicketEntryDTO deleteRequest) throws ResourceNotFoundException, ValidationException {
+    public String cancelTicket(DeleteTicketEntryDTO deleteRequest)
+            throws ResourceNotFoundException, ValidationException {
         validateTicketCancellationRequest(deleteRequest);
 
         Ticket ticket = ticketRepository.findById(deleteRequest.getTicketId())
-                .orElseThrow(() -> new ResourceNotFoundException("Ticket", String.valueOf(deleteRequest.getTicketId())));
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Ticket", String.valueOf(deleteRequest.getTicketId())));
 
         // Publish cancellation request to Kafka
         kafkaProducerService.publishTicketCancellationRequest(deleteRequest.getTicketId());
@@ -134,6 +134,10 @@ public class TicketService {
                 .limit(size)
                 .map(TicketConvertor::convertEntityToDto)
                 .collect(Collectors.toList());
+    }
+
+    public List<TicketResponseDTO> getAllTickets() {
+        return getAllTickets(0, Integer.MAX_VALUE);
     }
 
     /**
@@ -191,11 +195,24 @@ public class TicketService {
         return responseList;
     }
 
+    public List<TicketResponseDTO> getTicketsByUser(int userId) throws ResourceNotFoundException {
+        return getTicketsByUser(userId, 0, Integer.MAX_VALUE);
+    }
+
+    public List<TicketResponseDTO> getTicketsByShow(int showId) {
+        // Basic implementation for now
+        List<Ticket> tickets = ticketRepository.findByShowId(showId);
+        return tickets.stream()
+                .map(TicketConvertor::convertEntityToDto)
+                .collect(Collectors.toList());
+    }
+
     /**
      * Create ticket in database (called by Kafka consumer)
      */
     @Transactional
-    public String createTicketInDatabase(TicketEntryDTO ticketEntryDTO) throws ValidationException, ConcurrencyException, BusinessException, ResourceNotFoundException {
+    public String createTicketInDatabase(TicketEntryDTO ticketEntryDTO)
+            throws ValidationException, ConcurrencyException, BusinessException, ResourceNotFoundException {
         List<String> requestedSeats = ticketEntryDTO.getRequestedSeats();
         String lockKeyPrefix = "seat-booking-" + ticketEntryDTO.getShowId() + "-";
 
@@ -217,10 +234,12 @@ public class TicketService {
 
             // Get entities
             Show show = showRepository.findById(ticketEntryDTO.getShowId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Show", String.valueOf(ticketEntryDTO.getShowId())));
+                    .orElseThrow(
+                            () -> new ResourceNotFoundException("Show", String.valueOf(ticketEntryDTO.getShowId())));
 
             User user = userRepository.findById(ticketEntryDTO.getUserId())
-                    .orElseThrow(() -> new ResourceNotFoundException("User", String.valueOf(ticketEntryDTO.getUserId())));
+                    .orElseThrow(
+                            () -> new ResourceNotFoundException("User", String.valueOf(ticketEntryDTO.getUserId())));
 
             // Calculate total amount and mark seats as booked
             int totalAmount = calculateAndBookSeats(show, requestedSeats);
@@ -293,7 +312,7 @@ public class TicketService {
             RLock lock = redissonClient.getLock(lockKey);
 
             try {
-                boolean acquired = lock.tryLock(LOCK_WAIT_TIME, LOCK_LEASE_TIME, TimeUnit.SECONDS);
+                boolean acquired = lock.tryLock(lockWaitTime, lockLeaseTime, TimeUnit.SECONDS);
                 if (!acquired) {
                     log.warn("Failed to acquire lock for seat: {}", seat);
                     return false;
@@ -385,23 +404,26 @@ public class TicketService {
     }
 
     private String buildConfirmationEmail(Ticket ticket, User user) {
-        return String.format(
-                "Dear %s,\n\n" +
-                        "Your ticket has been successfully booked!\n\n" +
-                        "Movie: %s\n" +
-                        "Theater: %s\n" +
-                        "Date: %s\n" +
-                        "Time: %s\n" +
-                        "Seats: %s\n" +
-                        "Total Amount: ₹%d\n" +
-                        "Ticket ID: %s\n\n" +
-                        "Thank you for choosing TicketFlix!\n\n" +
-                        "Best regards,\n" +
-                        "TicketFlix Team",
-                user.getName(), ticket.getMovieName(), ticket.getTheaterName(),
-                ticket.getShowDate(), ticket.getShowTime(), ticket.getBookedSeat(),
-                ticket.getTotalAmount(), ticket.getTicketId()
-        );
+        return String.format("Dear %s,\n\n" +
+                "Your ticket has been successfully booked!\n\n" +
+                "Movie: %s\n" +
+                "Theater: %s\n" +
+                "Date: %s\n" +
+                "Time: %s\n" +
+                "Seats: %s\n" +
+                "Total Amount: ₹%d\n" +
+                "Ticket ID: %s\n\n" +
+                "Thank you for choosing TicketFlix!\n\n" +
+                "Best regards,\n" +
+                "TicketFlix Team",
+                user.getName(),
+                ticket.getMovieName(),
+                ticket.getTheaterName(),
+                ticket.getShowDate(),
+                ticket.getShowTime(),
+                ticket.getBookedSeat(),
+                ticket.getTotalAmount(),
+                ticket.getTicketId());
     }
 
     private void invalidateTicketCaches(Ticket ticket) {
@@ -427,26 +449,16 @@ public class TicketService {
     }
 
     private void cacheTicket(String cacheKey, TicketResponseDTO ticket) {
-        try {
-            // Implementation would serialize and cache the ticket
-            log.debug("Caching ticket: {}", cacheKey);
-        } catch (Exception e) {
-            log.warn("Failed to cache ticket: {}", cacheKey, e);
-        }
+        // Implementation would depend on how you want to cache TicketResponseDTO
     }
 
     private void cacheTicketList(String cacheKey, List<TicketResponseDTO> tickets) {
-        try {
-            // Implementation would serialize and cache the ticket list
-            log.debug("Caching ticket list: {}", cacheKey);
-        } catch (Exception e) {
-            log.warn("Failed to cache ticket list: {}", cacheKey, e);
-        }
+        // Implementation would depend on how you want to cache List<TicketResponseDTO>
     }
 
     // Method expected by KafkaConsumerService
     public String createTicketInDB(TicketEntryDTO ticketEntryDTO) throws Exception {
-        return addTicket(ticketEntryDTO);
+        return createTicketInDatabase(ticketEntryDTO);
     }
 
     // Method expected by KafkaConsumerService
@@ -454,25 +466,5 @@ public class TicketService {
         DeleteTicketEntryDTO deleteRequest = new DeleteTicketEntryDTO();
         deleteRequest.setTicketId(ticketId);
         return cancelTicket(deleteRequest);
-    }
-
-    // Method expected by Controller  
-    public List<TicketResponseDTO> getTicketsByShow(int showId) throws Exception {
-        List<Ticket> tickets = ticketRepository.findByShowId(showId);
-        List<TicketResponseDTO> responseDTOs = new ArrayList<>();
-        for (Ticket ticket : tickets) {
-            responseDTOs.add(TicketConvertor.convertEntityToDto(ticket));
-        }
-        return responseDTOs;
-    }
-
-    // Method overloads expected by Controller (no parameters)
-    public List<TicketResponseDTO> getAllTickets() throws Exception {
-        return getAllTickets(0, 50); // Default to page 0, size 50
-    }
-
-    // Method overload expected by Controller (single userId parameter)
-    public List<TicketResponseDTO> getTicketsByUser(int userId) throws Exception {
-        return getTicketsByUser(userId, 0, 50); // Default to page 0, size 50
     }
 }

@@ -1,7 +1,7 @@
-package com.example.TicketFlix.Models;
+package com.example.TicketFlix.models;
 
-import com.example.TicketFlix.Genres.Genre;
-import com.example.TicketFlix.Genres.Language;
+import com.example.TicketFlix.genres.Genre;
+import com.example.TicketFlix.genres.Language;
 import lombok.*;
 
 import javax.persistence.*;

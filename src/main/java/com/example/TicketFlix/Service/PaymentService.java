@@ -1,12 +1,12 @@
-package com.example.TicketFlix.Service;
+package com.example.TicketFlix.service;
 
-import com.example.TicketFlix.EntryDTOs.PaymentRequestDTO;
-import com.example.TicketFlix.Kafka.KafkaProducerService;
-import com.example.TicketFlix.Models.Payment;
-import com.example.TicketFlix.Models.User;
-import com.example.TicketFlix.Repository.PaymentRepository;
-import com.example.TicketFlix.Repository.UserRepository;
-import com.example.TicketFlix.Response.PaymentResponseDTO;
+import com.example.TicketFlix.entrydtos.PaymentRequestDTO;
+import com.example.TicketFlix.kafka.KafkaProducerService;
+import com.example.TicketFlix.models.Payment;
+import com.example.TicketFlix.models.User;
+import com.example.TicketFlix.repository.PaymentRepository;
+import com.example.TicketFlix.repository.UserRepository;
+import com.example.TicketFlix.response.PaymentResponseDTO;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,7 +65,7 @@ public class PaymentService {
             log.info("Idempotency key found in cache: {}", idempotencyKey);
             // Payment was already processed, return cached response
             PaymentResponseDTO cachedResponse = objectMapper.readValue(cachedPaymentData, PaymentResponseDTO.class);
-            
+
             // Double-check payload hash matches
             Optional<Payment> existingPayment = paymentRepository.findByIdempotencyKey(idempotencyKey);
             if (existingPayment.isPresent() && existingPayment.get().getPayloadHash().equals(payloadHash)) {
@@ -79,13 +79,13 @@ public class PaymentService {
 
         // Check database for idempotency key
         Optional<Payment> existingPayment = paymentRepository.findByIdempotencyKey(idempotencyKey);
-        
+
         if (existingPayment.isPresent()) {
             Payment payment = existingPayment.get();
-            
+
             // Verify payload hash matches
             if (!payment.getPayloadHash().equals(payloadHash)) {
-                log.error("Idempotency key reused with different payload. Key: {}, Existing Hash: {}, New Hash: {}", 
+                log.error("Idempotency key reused with different payload. Key: {}, Existing Hash: {}, New Hash: {}",
                         idempotencyKey, payment.getPayloadHash(), payloadHash);
                 throw new Exception("Idempotency key already used with different payment data. Payload hash mismatch.");
             }
@@ -102,9 +102,9 @@ public class PaymentService {
     /**
      * Process a new payment request
      */
-    private PaymentResponseDTO processNewPayment(PaymentRequestDTO paymentRequestDTO, 
-                                                   String idempotencyKey, 
-                                                   String payloadHash) throws Exception {
+    private PaymentResponseDTO processNewPayment(PaymentRequestDTO paymentRequestDTO,
+            String idempotencyKey,
+            String payloadHash) throws Exception {
         // Validate user exists
         Optional<User> userOptional = userRepository.findById(paymentRequestDTO.getUserId());
         if (userOptional.isEmpty()) {
@@ -141,11 +141,10 @@ public class PaymentService {
             String responseJson = objectMapper.writeValueAsString(response);
             String redisKey = IDEMPOTENCY_KEY_PREFIX + idempotencyKey;
             redisTemplate.opsForValue().set(
-                    redisKey, 
-                    responseJson, 
-                    IDEMPOTENCY_TTL_HOURS, 
-                    TimeUnit.HOURS
-            );
+                    redisKey,
+                    responseJson,
+                    IDEMPOTENCY_TTL_HOURS,
+                    TimeUnit.HOURS);
         } catch (Exception e) {
             log.warn("Failed to cache payment response in Redis: {}", e.getMessage());
         }
@@ -153,7 +152,7 @@ public class PaymentService {
         // Process payment asynchronously via Kafka
         // This allows retry logic and prevents blocking the API
         kafkaProducerService.publishPaymentRequest(paymentRequestDTO, paymentId, idempotencyKey);
-        
+
         log.info("Payment request published to Kafka. Payment ID: {}, Idempotency Key: {}", paymentId, idempotencyKey);
 
         return response;
@@ -171,14 +170,15 @@ public class PaymentService {
                     paymentRequestDTO.getUserId(),
                     paymentRequestDTO.getAmount(),
                     paymentRequestDTO.getPaymentMethod(),
-                    paymentRequestDTO.getTicketEntryDTO() != null ? paymentRequestDTO.getTicketEntryDTO().getShowId() : 0,
-                    paymentRequestDTO.getTicketEntryDTO() != null ? 
-                            String.join(",", paymentRequestDTO.getTicketEntryDTO().getRequestedSeats()) : ""
-            );
+                    paymentRequestDTO.getTicketEntryDTO() != null ? paymentRequestDTO.getTicketEntryDTO().getShowId()
+                            : 0,
+                    paymentRequestDTO.getTicketEntryDTO() != null
+                            ? String.join(",", paymentRequestDTO.getTicketEntryDTO().getRequestedSeats())
+                            : "");
 
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest(payload.getBytes(StandardCharsets.UTF_8));
-            
+
             // Convert to hex string
             StringBuilder hexString = new StringBuilder();
             for (byte b : hash) {
@@ -188,7 +188,7 @@ public class PaymentService {
                 }
                 hexString.append(hex);
             }
-            
+
             return hexString.toString();
         } catch (Exception e) {
             log.error("Error generating payload hash: {}", e.getMessage(), e);
@@ -206,9 +206,8 @@ public class PaymentService {
                 .status(payment.getStatus().name())
                 .amount(payment.getAmount())
                 .ticketId(payment.getTicketId())
-                .message(payment.getStatus() == Payment.PaymentStatus.SUCCESS ? 
-                        "Payment successful" : 
-                        payment.getFailureReason() != null ? payment.getFailureReason() : "Payment pending")
+                .message(payment.getStatus() == Payment.PaymentStatus.SUCCESS ? "Payment successful"
+                        : payment.getFailureReason() != null ? payment.getFailureReason() : "Payment pending")
                 .build();
     }
 
@@ -217,7 +216,8 @@ public class PaymentService {
      * This simulates a dummy payment gateway
      */
     @Transactional
-    public PaymentResponseDTO processPaymentInDB(String paymentId, PaymentRequestDTO paymentRequestDTO) throws Exception {
+    public PaymentResponseDTO processPaymentInDB(String paymentId, PaymentRequestDTO paymentRequestDTO)
+            throws Exception {
         Optional<Payment> paymentOptional = paymentRepository.findByPaymentId(paymentId);
         if (paymentOptional.isEmpty()) {
             throw new Exception("Payment not found with id: " + paymentId);
@@ -226,8 +226,8 @@ public class PaymentService {
         Payment payment = paymentOptional.get();
 
         // If already processed, return existing result
-        if (payment.getStatus() == Payment.PaymentStatus.SUCCESS || 
-            payment.getStatus() == Payment.PaymentStatus.FAILED) {
+        if (payment.getStatus() == Payment.PaymentStatus.SUCCESS ||
+                payment.getStatus() == Payment.PaymentStatus.FAILED) {
             log.info("Payment already processed: {}", paymentId);
             return buildPaymentResponse(payment);
         }
@@ -254,11 +254,10 @@ public class PaymentService {
             String responseJson = objectMapper.writeValueAsString(response);
             String redisKey = IDEMPOTENCY_KEY_PREFIX + payment.getIdempotencyKey();
             redisTemplate.opsForValue().set(
-                    redisKey, 
-                    responseJson, 
-                    IDEMPOTENCY_TTL_HOURS, 
-                    TimeUnit.HOURS
-            );
+                    redisKey,
+                    responseJson,
+                    IDEMPOTENCY_TTL_HOURS,
+                    TimeUnit.HOURS);
         } catch (Exception e) {
             log.warn("Failed to update payment cache: {}", e.getMessage());
         }
@@ -282,7 +281,7 @@ public class PaymentService {
     private boolean simulateDummyPayment(PaymentRequestDTO paymentRequestDTO) {
         // Simulate random payment success/failure
         // In production, this would be replaced with actual payment gateway call
-        
+
         // Simple dummy logic: Amount > 10000 fails (high amount check)
         // Otherwise 90% success rate
         if (paymentRequestDTO.getAmount() > 10000) {
@@ -322,4 +321,3 @@ public class PaymentService {
         return buildPaymentResponse(paymentOptional.get());
     }
 }
-

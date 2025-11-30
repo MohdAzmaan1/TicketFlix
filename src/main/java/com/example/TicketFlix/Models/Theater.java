@@ -1,4 +1,4 @@
-package com.example.TicketFlix.Models;
+package com.example.TicketFlix.models;
 
 
 import lombok.*;

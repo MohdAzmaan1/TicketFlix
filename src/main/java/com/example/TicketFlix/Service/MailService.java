@@ -1,7 +1,7 @@
-package com.example.TicketFlix.Service;
+package com.example.TicketFlix.service;
 
-import com.example.TicketFlix.Models.Ticket;
-import com.example.TicketFlix.Models.User;
+import com.example.TicketFlix.models.Ticket;
+import com.example.TicketFlix.models.User;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;

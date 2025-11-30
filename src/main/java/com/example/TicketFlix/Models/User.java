@@ -1,4 +1,4 @@
-package com.example.TicketFlix.Models;
+package com.example.TicketFlix.models;
 
 import lombok.*;
 
@@ -44,8 +44,8 @@ public class User {
     private List<Ticket> bookedTickets = new ArrayList<>();
 
     public enum UserRole {
-        USER,       // Regular customer
-        ADMIN,      // System administrator
-        THEATER_OWNER  // Theater owner
+        USER, // Regular customer
+        ADMIN, // System administrator
+        THEATER_OWNER // Theater owner
     }
 }

@@ -1,7 +1,7 @@
-package com.example.TicketFlix.Convertors;
+package com.example.TicketFlix.convertors;
 
-import com.example.TicketFlix.EntryDTOs.UserEntryDTO;
-import com.example.TicketFlix.Models.User;
+import com.example.TicketFlix.entrydtos.UserEntryDTO;
+import com.example.TicketFlix.models.User;
 
 public class UserConvertor {
 

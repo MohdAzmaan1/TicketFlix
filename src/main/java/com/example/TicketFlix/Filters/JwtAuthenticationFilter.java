@@ -1,7 +1,7 @@
-package com.example.TicketFlix.Filters;
+package com.example.TicketFlix.filters;
 
-import com.example.TicketFlix.Service.CustomUserDetailsService;
-import com.example.TicketFlix.Service.JwtService;
+import com.example.TicketFlix.service.CustomUserDetailsService;
+import com.example.TicketFlix.service.JwtService;
 
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;

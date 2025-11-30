@@ -1,8 +1,8 @@
-package com.example.TicketFlix.Service;
+package com.example.TicketFlix.service;
 
-import com.example.TicketFlix.EntryDTOs.UserEntryDTO;
-import com.example.TicketFlix.Models.User;
-import com.example.TicketFlix.Repository.UserRepository;
+import com.example.TicketFlix.entrydtos.UserEntryDTO;
+import com.example.TicketFlix.models.User;
+import com.example.TicketFlix.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

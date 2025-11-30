@@ -1,6 +1,6 @@
-package com.example.TicketFlix.Models;
+package com.example.TicketFlix.models;
 
-import com.example.TicketFlix.Genres.SeatType;
+import com.example.TicketFlix.genres.SeatType;
 import lombok.*;
 
 import javax.persistence.*;
