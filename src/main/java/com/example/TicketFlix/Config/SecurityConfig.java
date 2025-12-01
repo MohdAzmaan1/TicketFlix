@@ -1,6 +1,6 @@
-package com.example.TicketFlix.Config;
+package com.example.TicketFlix.config;
 
-import com.example.TicketFlix.Filters.JwtAuthenticationFilter;
+import com.example.TicketFlix.filters.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -49,18 +49,22 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf().disable()
-            .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            .and()
-            .authorizeRequests()
+                .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                .and()
+                .authorizeRequests()
                 // Public endpoints
                 .antMatchers("/auth/**").permitAll()
-                .antMatchers("/swagger-ui/**", "/swagger-resources/**", "/v3/api-docs/**", "/v2/api-docs/**", "/webjars/**").permitAll()
-                .antMatchers("/user/add").permitAll() // Registration is public
+                .antMatchers("/swagger-ui/**", "/swagger-resources/**", "/v3/api-docs/**", "/v2/api-docs/**",
+                        "/webjars/**")
+                .permitAll()
                 // Admin only endpoints
                 .antMatchers("/user/delete/**", "/user/update/**").hasRole("ADMIN")
-                .antMatchers("/movies/add", "/movies/update/**", "/movies/delete/**").hasAnyRole("ADMIN", "THEATER_OWNER")
-                .antMatchers("/theater/add", "/theater/update/**", "/theater/delete/**").hasAnyRole("ADMIN", "THEATER_OWNER")
-                .antMatchers("/screens/add", "/screens/update/**", "/screens/delete/**").hasAnyRole("ADMIN", "THEATER_OWNER")
+                .antMatchers("/movies/add", "/movies/update/**", "/movies/delete/**")
+                .hasAnyRole("ADMIN", "THEATER_OWNER")
+                .antMatchers("/theater/add", "/theater/update/**", "/theater/delete/**")
+                .hasAnyRole("ADMIN", "THEATER_OWNER")
+                .antMatchers("/screens/add", "/screens/update/**", "/screens/delete/**")
+                .hasAnyRole("ADMIN", "THEATER_OWNER")
                 .antMatchers("/shows/add", "/shows/update/**", "/shows/delete/**").hasAnyRole("ADMIN", "THEATER_OWNER")
                 // Authenticated endpoints
                 .antMatchers("/tickets/**", "/payments/**").authenticated()
@@ -68,11 +72,10 @@ public class SecurityConfig {
                 .antMatchers("/user/get/**", "/user/get-all").authenticated()
                 // All other endpoints require authentication
                 .anyRequest().authenticated()
-            .and()
-            .authenticationProvider(authenticationProvider())
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .and()
+                .authenticationProvider(authenticationProvider())
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 }
-

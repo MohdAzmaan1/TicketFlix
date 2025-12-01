@@ -1,4 +1,4 @@
-package com.example.TicketFlix.EntryDTOs;
+package com.example.TicketFlix.entrydtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,4 +18,3 @@ public class PaymentRequestDTO {
     private String cardNumber; // Last 4 digits or masked
     private String idempotencyKey; // Client-generated unique key for retry prevention
 }
-

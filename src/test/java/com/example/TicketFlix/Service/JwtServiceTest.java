@@ -1,4 +1,4 @@
-package com.example.TicketFlix.Service;
+package com.example.TicketFlix.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,4 +1,4 @@
-package com.example.TicketFlix.Service;
+package com.example.TicketFlix.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;

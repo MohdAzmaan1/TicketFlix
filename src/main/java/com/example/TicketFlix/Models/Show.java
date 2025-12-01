@@ -1,6 +1,6 @@
-package com.example.TicketFlix.Models;
+package com.example.TicketFlix.models;
 
-import com.example.TicketFlix.Genres.ShowType;
+import com.example.TicketFlix.genres.ShowType;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;

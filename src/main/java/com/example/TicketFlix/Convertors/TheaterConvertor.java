@@ -1,7 +1,7 @@
-package com.example.TicketFlix.Convertors;
+package com.example.TicketFlix.convertors;
 
-import com.example.TicketFlix.EntryDTOs.TheaterEntryDTO;
-import com.example.TicketFlix.Models.Theater;
+import com.example.TicketFlix.entrydtos.TheaterEntryDTO;
+import com.example.TicketFlix.models.Theater;
 
 public class TheaterConvertor {
 
@@ -20,13 +20,13 @@ public class TheaterConvertor {
             long totalClassicCount = 0;
             long totalPremiumCount = 0;
             
-            for (com.example.TicketFlix.Models.Screen screen : theater.getScreenList()) {
+            for (com.example.TicketFlix.models.Screen screen : theater.getScreenList()) {
                 if (screen.getTheaterSeatsList() != null) {
                     long classicCount = screen.getTheaterSeatsList().stream()
-                            .filter(seat -> seat.getSeatType() == com.example.TicketFlix.Genres.SeatType.CLASSIC)
+                            .filter(seat -> seat.getSeatType() == com.example.TicketFlix.genres.SeatType.CLASSIC)
                             .count();
                     long premiumCount = screen.getTheaterSeatsList().stream()
-                            .filter(seat -> seat.getSeatType() == com.example.TicketFlix.Genres.SeatType.PREMIUM)
+                            .filter(seat -> seat.getSeatType() == com.example.TicketFlix.genres.SeatType.PREMIUM)
                             .count();
                     totalClassicCount += classicCount;
                     totalPremiumCount += premiumCount;

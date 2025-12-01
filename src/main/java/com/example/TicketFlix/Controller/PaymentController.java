@@ -1,8 +1,8 @@
-package com.example.TicketFlix.Controller;
+package com.example.TicketFlix.controller;
 
-import com.example.TicketFlix.EntryDTOs.PaymentRequestDTO;
-import com.example.TicketFlix.Response.PaymentResponseDTO;
-import com.example.TicketFlix.Service.PaymentService;
+import com.example.TicketFlix.entrydtos.PaymentRequestDTO;
+import com.example.TicketFlix.response.PaymentResponseDTO;
+import com.example.TicketFlix.service.PaymentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

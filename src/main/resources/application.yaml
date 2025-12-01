@@ -1,71 +1,55 @@
 spring:
   datasource:
-    url: jdbc:mysql://mysql-azmaan1311-20cb.i.aivencloud.com:24655/defaultdb?createDatabaseIfNotExist=true
-    username: avnadmin
-    password: AVNS_NnBD7r1TJBwgRDYSU9J
+    url: ${DB_HOST}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
-
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: false
     database-platform: org.hibernate.dialect.MySQL8Dialect
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.MySQL8Dialect
-        format_sql: true
-
-  data:
-    redis:
-      host: redis-19994.crce206.ap-south-1-1.ec2.redns.redis-cloud.com
-      port: 19994
-      password: 8FTaFPkvKAAr4nBF7b1SrEsP2b0GNoFp
-
-  mvc:
-    pathmatch:
-      matching-strategy: ANT_PATH_MATCHER
+  redis:
+    host: ${REDIS_HOST}
+    port: ${REDIS_PORT}
+    password: ${REDIS_PASSWORD}
+    timeout: 2000ms
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+    consumer:
+      group-id: ticketflix-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
   mail:
     host: smtp.gmail.com
     port: 587
-    username: azmaan000@gmail.com
-    password: vitikdvnfvnclybk
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:
           auth: true
           starttls:
             enable: true
-  kafka:
-    bootstrap-servers: localhost:9092
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.apache.kafka.common.serialization.StringSerializer
-      acks: all
-    consumer:
-      bootstrap-servers: localhost:9092
-      group-id: ticketflix-group
-      auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
-# Swagger configuration
-springdoc:
-  api-docs:
-    enabled: true
-    path: /api-docs
-  swagger-ui:
-    enabled: true
-    path: /swagger-ui.html
-    disable-swagger-default-url: true
-
-# JWT Configuration
 jwt:
-  secret: YourSecretKeyForJWTTokenGenerationMustBeAtLeast256BitsLongForHS512AlgorithmToWorkProperlyAndSecurely
+  secret: ${JWT_SECRET}
   expiration: 86400000 # 24 hours
+  refresh:
+    expiration: 604800000 # 7 days
 
-# Logging
+app:
+  cache:
+    ttl-hours: 12
+  lock:
+    wait-time: 10
+    lease-time: 30
+
 logging:
   level:
     com.example.TicketFlix: INFO
-    org.springframework.web: INFO
-    org.hibernate.SQL: DEBUG
+    org.springframework.security: DEBUG

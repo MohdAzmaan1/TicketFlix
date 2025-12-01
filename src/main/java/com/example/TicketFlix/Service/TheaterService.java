@@ -1,10 +1,10 @@
-package com.example.TicketFlix.Service;
+package com.example.TicketFlix.service;
 
-import com.example.TicketFlix.Convertors.TheaterConvertor;
-import com.example.TicketFlix.EntryDTOs.TheaterEntryDTO;
-import com.example.TicketFlix.Kafka.KafkaProducerService;
-import com.example.TicketFlix.Models.Theater;
-import com.example.TicketFlix.Repository.TheaterRepository;
+import com.example.TicketFlix.convertors.TheaterConvertor;
+import com.example.TicketFlix.entrydtos.TheaterEntryDTO;
+import com.example.TicketFlix.kafka.KafkaProducerService;
+import com.example.TicketFlix.models.Theater;
+import com.example.TicketFlix.repository.TheaterRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;

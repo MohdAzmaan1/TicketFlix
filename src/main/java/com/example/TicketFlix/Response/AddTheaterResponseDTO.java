@@ -1,4 +1,4 @@
-package com.example.TicketFlix.Response;
+package com.example.TicketFlix.response;
 
 
 import lombok.AllArgsConstructor;

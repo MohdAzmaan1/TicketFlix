@@ -1,4 +1,4 @@
-package com.example.TicketFlix.EntryDTOs;
+package com.example.TicketFlix.entrydtos;
 
 import lombok.Data;
 

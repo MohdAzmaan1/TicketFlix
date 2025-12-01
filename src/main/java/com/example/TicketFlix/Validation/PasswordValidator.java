@@ -1,6 +1,6 @@
-package com.example.TicketFlix.Validation;
+package com.example.TicketFlix.validation;
 
-import com.example.TicketFlix.Exception.ValidationException;
+import com.example.TicketFlix.exception.ValidationException;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

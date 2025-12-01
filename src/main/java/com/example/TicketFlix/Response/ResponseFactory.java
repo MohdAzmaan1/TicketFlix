@@ -1,4 +1,4 @@
-package com.example.TicketFlix.Response;
+package com.example.TicketFlix.response;
 
 import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;

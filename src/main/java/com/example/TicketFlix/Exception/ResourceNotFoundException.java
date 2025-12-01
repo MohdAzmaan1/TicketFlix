@@ -1,4 +1,4 @@
-package com.example.TicketFlix.Exception;
+package com.example.TicketFlix.exception;
 
 import org.springframework.http.HttpStatus;
 

@@ -1,7 +1,7 @@
-package com.example.TicketFlix.EntryDTOs;
+package com.example.TicketFlix.entrydtos;
 
-import com.example.TicketFlix.Genres.Genre;
-import com.example.TicketFlix.Genres.Language;
+import com.example.TicketFlix.genres.Genre;
+import com.example.TicketFlix.genres.Language;
 import lombok.Builder;
 import lombok.Data;
 

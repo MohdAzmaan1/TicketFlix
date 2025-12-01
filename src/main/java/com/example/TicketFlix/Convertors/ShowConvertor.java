@@ -1,9 +1,9 @@
-package com.example.TicketFlix.Convertors;
+package com.example.TicketFlix.convertors;
 
-import com.example.TicketFlix.EntryDTOs.ShowEntryDTO;
-import com.example.TicketFlix.Models.Show;
-import com.example.TicketFlix.Models.ShowSeat;
-import com.example.TicketFlix.Genres.SeatType;
+import com.example.TicketFlix.entrydtos.ShowEntryDTO;
+import com.example.TicketFlix.models.Show;
+import com.example.TicketFlix.models.ShowSeat;
+import com.example.TicketFlix.genres.SeatType;
 
 public class ShowConvertor {
     public static Show convertDtoToEntity(ShowEntryDTO showEntryDTO) {

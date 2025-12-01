@@ -1,7 +1,7 @@
-package com.example.TicketFlix.Convertors;
+package com.example.TicketFlix.convertors;
 
-import com.example.TicketFlix.EntryDTOs.MovieEntryDTO;
-import com.example.TicketFlix.Models.Movie;
+import com.example.TicketFlix.entrydtos.MovieEntryDTO;
+import com.example.TicketFlix.models.Movie;
 
 public class MovieConvertor {
 

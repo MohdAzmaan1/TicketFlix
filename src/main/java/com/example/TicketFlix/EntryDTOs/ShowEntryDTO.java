@@ -1,6 +1,6 @@
-package com.example.TicketFlix.EntryDTOs;
+package com.example.TicketFlix.entrydtos;
 
-import com.example.TicketFlix.Genres.ShowType;
+import com.example.TicketFlix.genres.ShowType;
 import lombok.Data;
 
 import java.time.LocalDate;

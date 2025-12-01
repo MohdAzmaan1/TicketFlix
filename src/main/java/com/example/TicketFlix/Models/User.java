@@ -1,4 +1,4 @@
-package com.example.TicketFlix.Models;
+package com.example.TicketFlix.models;
 
 import lombok.*;
 
@@ -11,7 +11,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "User")
+@Table(name = "users")
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,8 +44,8 @@ public class User {
     private List<Ticket> bookedTickets = new ArrayList<>();
 
     public enum UserRole {
-        USER,       // Regular customer
-        ADMIN,      // System administrator
-        THEATER_OWNER  // Theater owner
+        USER, // Regular customer
+        ADMIN, // System administrator
+        THEATER_OWNER // Theater owner
     }
 }

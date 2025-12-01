@@ -1,14 +1,14 @@
-package com.example.TicketFlix.Kafka;
+package com.example.TicketFlix.kafka;
 
-import com.example.TicketFlix.Convertors.UserConvertor;
-import com.example.TicketFlix.EntryDTOs.UserEntryDTO;
-import com.example.TicketFlix.Models.User;
-import com.example.TicketFlix.EntryDTOs.TicketEntryDTO;
-import com.example.TicketFlix.Repository.MovieRepository;
-import com.example.TicketFlix.Repository.ShowRepository;
-import com.example.TicketFlix.Repository.TheaterRepository;
-import com.example.TicketFlix.Repository.UserRepository;
-import com.example.TicketFlix.Service.MailService;
+import com.example.TicketFlix.convertors.UserConvertor;
+import com.example.TicketFlix.entrydtos.UserEntryDTO;
+import com.example.TicketFlix.models.User;
+import com.example.TicketFlix.entrydtos.TicketEntryDTO;
+import com.example.TicketFlix.repository.MovieRepository;
+import com.example.TicketFlix.repository.ShowRepository;
+import com.example.TicketFlix.repository.TheaterRepository;
+import com.example.TicketFlix.repository.UserRepository;
+import com.example.TicketFlix.service.MailService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -42,13 +42,13 @@ public class KafkaConsumerService {
     private ShowRepository showRepository;
 
     @Autowired
-    private com.example.TicketFlix.Service.TheaterService theaterService;
+    private com.example.TicketFlix.service.TheaterService theaterService;
 
     @Autowired
-    private com.example.TicketFlix.Service.ShowService showService;
+    private com.example.TicketFlix.service.ShowService showService;
 
     @Autowired
-    private com.example.TicketFlix.Service.TicketService ticketService;
+    private com.example.TicketFlix.service.TicketService ticketService;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -287,18 +287,18 @@ public class KafkaConsumerService {
 
             @SuppressWarnings("unchecked")
             Map<String, Object> movieEntryMap = (Map<String, Object>) eventData.get("movieEntryDTO");
-            com.example.TicketFlix.EntryDTOs.MovieEntryDTO movieEntryDTO = objectMapper.convertValue(movieEntryMap, com.example.TicketFlix.EntryDTOs.MovieEntryDTO.class);
+            com.example.TicketFlix.entrydtos.MovieEntryDTO movieEntryDTO = objectMapper.convertValue(movieEntryMap, com.example.TicketFlix.entrydtos.MovieEntryDTO.class);
 
             // Check if movie already exists (idempotency)
-            Optional<com.example.TicketFlix.Models.Movie> existingMovie = movieRepository.findByMovieName(movieEntryDTO.getMovieName());
+            Optional<com.example.TicketFlix.models.Movie> existingMovie = movieRepository.findByMovieName(movieEntryDTO.getMovieName());
             if (existingMovie.isPresent()) {
                 log.warn("Movie with name {} already exists in DB, skipping creation", movieEntryDTO.getMovieName());
                 return;
             }
 
             // Convert DTO to Entity and save
-            com.example.TicketFlix.Models.Movie movie = com.example.TicketFlix.Convertors.MovieConvertor.convertDtoToEntity(movieEntryDTO);
-            com.example.TicketFlix.Models.Movie savedMovie = movieRepository.save(movie);
+            com.example.TicketFlix.models.Movie movie = com.example.TicketFlix.convertors.MovieConvertor.convertDtoToEntity(movieEntryDTO);
+            com.example.TicketFlix.models.Movie savedMovie = movieRepository.save(movie);
             log.info("Movie created successfully in DB - ID: {}, Name: {}", savedMovie.getId(), savedMovie.getMovieName());
 
             // Invalidate cache
@@ -321,15 +321,15 @@ public class KafkaConsumerService {
 
             @SuppressWarnings("unchecked")
             Map<String, Object> movieEntryMap = (Map<String, Object>) eventData.get("movieEntryDTO");
-            com.example.TicketFlix.EntryDTOs.MovieEntryDTO movieEntryDTO = objectMapper.convertValue(movieEntryMap, com.example.TicketFlix.EntryDTOs.MovieEntryDTO.class);
+            com.example.TicketFlix.entrydtos.MovieEntryDTO movieEntryDTO = objectMapper.convertValue(movieEntryMap, com.example.TicketFlix.entrydtos.MovieEntryDTO.class);
 
-            Optional<com.example.TicketFlix.Models.Movie> movieOptional = movieRepository.findById(movieId);
+            Optional<com.example.TicketFlix.models.Movie> movieOptional = movieRepository.findById(movieId);
             if (movieOptional.isEmpty()) {
                 log.warn("Movie with ID {} not found in DB during update", movieId);
                 return;
             }
 
-            com.example.TicketFlix.Models.Movie movie = movieOptional.get();
+            com.example.TicketFlix.models.Movie movie = movieOptional.get();
             
             // Update fields
             if (movieEntryDTO.getMovieName() != null && !movieEntryDTO.getMovieName().isEmpty()) {
@@ -369,7 +369,7 @@ public class KafkaConsumerService {
             Map<String, Object> eventData = objectMapper.readValue(message, typeRef);
             int movieId = (Integer) eventData.get("movieId");
 
-            Optional<com.example.TicketFlix.Models.Movie> movieOptional = movieRepository.findById(movieId);
+            Optional<com.example.TicketFlix.models.Movie> movieOptional = movieRepository.findById(movieId);
             if (movieOptional.isEmpty()) {
                 log.warn("Movie with ID {} not found in DB during deletion", movieId);
                 return;
@@ -398,7 +398,7 @@ public class KafkaConsumerService {
 
             @SuppressWarnings("unchecked")
             Map<String, Object> theaterEntryMap = (Map<String, Object>) eventData.get("theaterEntryDTO");
-            com.example.TicketFlix.EntryDTOs.TheaterEntryDTO theaterEntryDTO = objectMapper.convertValue(theaterEntryMap, com.example.TicketFlix.EntryDTOs.TheaterEntryDTO.class);
+            com.example.TicketFlix.entrydtos.TheaterEntryDTO theaterEntryDTO = objectMapper.convertValue(theaterEntryMap, com.example.TicketFlix.entrydtos.TheaterEntryDTO.class);
 
             // Create theater in DB (this includes creating theater seats)
             theaterService.createTheaterInDB(theaterEntryDTO);
@@ -424,15 +424,15 @@ public class KafkaConsumerService {
 
             @SuppressWarnings("unchecked")
             Map<String, Object> theaterEntryMap = (Map<String, Object>) eventData.get("theaterEntryDTO");
-            com.example.TicketFlix.EntryDTOs.TheaterEntryDTO theaterEntryDTO = objectMapper.convertValue(theaterEntryMap, com.example.TicketFlix.EntryDTOs.TheaterEntryDTO.class);
+            com.example.TicketFlix.entrydtos.TheaterEntryDTO theaterEntryDTO = objectMapper.convertValue(theaterEntryMap, com.example.TicketFlix.entrydtos.TheaterEntryDTO.class);
 
-            Optional<com.example.TicketFlix.Models.Theater> theaterOptional = theaterRepository.findById(theaterId);
+            Optional<com.example.TicketFlix.models.Theater> theaterOptional = theaterRepository.findById(theaterId);
             if (theaterOptional.isEmpty()) {
                 log.warn("Theater with ID {} not found in DB during update", theaterId);
                 return;
             }
 
-            com.example.TicketFlix.Models.Theater theater = theaterOptional.get();
+            com.example.TicketFlix.models.Theater theater = theaterOptional.get();
             
             // Update fields
             if (theaterEntryDTO.getName() != null && !theaterEntryDTO.getName().isEmpty()) {
@@ -463,7 +463,7 @@ public class KafkaConsumerService {
             Map<String, Object> eventData = objectMapper.readValue(message, typeRef);
             int theaterId = (Integer) eventData.get("theaterId");
 
-            Optional<com.example.TicketFlix.Models.Theater> theaterOptional = theaterRepository.findById(theaterId);
+            Optional<com.example.TicketFlix.models.Theater> theaterOptional = theaterRepository.findById(theaterId);
             if (theaterOptional.isEmpty()) {
                 log.warn("Theater with ID {} not found in DB during deletion", theaterId);
                 return;
@@ -492,7 +492,7 @@ public class KafkaConsumerService {
 
             @SuppressWarnings("unchecked")
             Map<String, Object> showEntryMap = (Map<String, Object>) eventData.get("showEntryDTO");
-            com.example.TicketFlix.EntryDTOs.ShowEntryDTO showEntryDTO = objectMapper.convertValue(showEntryMap, com.example.TicketFlix.EntryDTOs.ShowEntryDTO.class);
+            com.example.TicketFlix.entrydtos.ShowEntryDTO showEntryDTO = objectMapper.convertValue(showEntryMap, com.example.TicketFlix.entrydtos.ShowEntryDTO.class);
 
             // Create show in DB
             showService.createShowInDB(showEntryDTO);
@@ -519,15 +519,15 @@ public class KafkaConsumerService {
 
             @SuppressWarnings("unchecked")
             Map<String, Object> showEntryMap = (Map<String, Object>) eventData.get("showEntryDTO");
-            com.example.TicketFlix.EntryDTOs.ShowEntryDTO showEntryDTO = objectMapper.convertValue(showEntryMap, com.example.TicketFlix.EntryDTOs.ShowEntryDTO.class);
+            com.example.TicketFlix.entrydtos.ShowEntryDTO showEntryDTO = objectMapper.convertValue(showEntryMap, com.example.TicketFlix.entrydtos.ShowEntryDTO.class);
 
-            Optional<com.example.TicketFlix.Models.Show> showOptional = showRepository.findById(showId);
+            Optional<com.example.TicketFlix.models.Show> showOptional = showRepository.findById(showId);
             if (showOptional.isEmpty()) {
                 log.warn("Show with ID {} not found in DB during update", showId);
                 return;
             }
 
-            com.example.TicketFlix.Models.Show show = showOptional.get();
+            com.example.TicketFlix.models.Show show = showOptional.get();
             
             // Update fields
             if (showEntryDTO.getLocalDate() != null) {
@@ -561,7 +561,7 @@ public class KafkaConsumerService {
             Map<String, Object> eventData = objectMapper.readValue(message, typeRef);
             int showId = (Integer) eventData.get("showId");
 
-            Optional<com.example.TicketFlix.Models.Show> showOptional = showRepository.findById(showId);
+            Optional<com.example.TicketFlix.models.Show> showOptional = showRepository.findById(showId);
             if (showOptional.isEmpty()) {
                 log.warn("Show with ID {} not found in DB during deletion", showId);
                 return;
@@ -631,7 +631,7 @@ public class KafkaConsumerService {
     // ========== PAYMENT CONSUMERS ==========
     
     @Autowired
-    private com.example.TicketFlix.Service.PaymentService paymentService;
+    private com.example.TicketFlix.service.PaymentService paymentService;
 
     @KafkaListener(topics = "payment-requests", groupId = "payment-processing-group")
     public void consumePaymentRequest(String message) {
@@ -643,8 +643,8 @@ public class KafkaConsumerService {
 
             @SuppressWarnings("unchecked")
             Map<String, Object> paymentRequestMap = (Map<String, Object>) eventData.get("paymentRequestDTO");
-            com.example.TicketFlix.EntryDTOs.PaymentRequestDTO paymentRequestDTO = 
-                    objectMapper.convertValue(paymentRequestMap, com.example.TicketFlix.EntryDTOs.PaymentRequestDTO.class);
+            com.example.TicketFlix.entrydtos.PaymentRequestDTO paymentRequestDTO = 
+                    objectMapper.convertValue(paymentRequestMap, com.example.TicketFlix.entrydtos.PaymentRequestDTO.class);
 
             String paymentId = (String) eventData.get("paymentId");
             String idempotencyKey = (String) eventData.get("idempotencyKey");
@@ -688,7 +688,7 @@ public class KafkaConsumerService {
     // ========== SCREEN CONSUMERS ==========
     
     @Autowired
-    private com.example.TicketFlix.Service.ScreenService screenService;
+    private com.example.TicketFlix.service.ScreenService screenService;
 
     @KafkaListener(topics = "screen-creation-events", groupId = "screen-creation-group")
     public void consumeScreenCreationEvent(String message) {
@@ -700,8 +700,8 @@ public class KafkaConsumerService {
 
             @SuppressWarnings("unchecked")
             Map<String, Object> screenEntryMap = (Map<String, Object>) eventData.get("screenEntryDTO");
-            com.example.TicketFlix.EntryDTOs.ScreenEntryDTO screenEntryDTO = 
-                    objectMapper.convertValue(screenEntryMap, com.example.TicketFlix.EntryDTOs.ScreenEntryDTO.class);
+            com.example.TicketFlix.entrydtos.ScreenEntryDTO screenEntryDTO = 
+                    objectMapper.convertValue(screenEntryMap, com.example.TicketFlix.entrydtos.ScreenEntryDTO.class);
 
             // Create screen in DB
             screenService.createScreenInDB(screenEntryDTO);
@@ -724,8 +724,8 @@ public class KafkaConsumerService {
             Integer screenId = (Integer) eventData.get("screenId");
             @SuppressWarnings("unchecked")
             Map<String, Object> screenEntryMap = (Map<String, Object>) eventData.get("screenEntryDTO");
-            com.example.TicketFlix.EntryDTOs.ScreenEntryDTO screenEntryDTO = 
-                    objectMapper.convertValue(screenEntryMap, com.example.TicketFlix.EntryDTOs.ScreenEntryDTO.class);
+            com.example.TicketFlix.entrydtos.ScreenEntryDTO screenEntryDTO = 
+                    objectMapper.convertValue(screenEntryMap, com.example.TicketFlix.entrydtos.ScreenEntryDTO.class);
 
             // Update screen in DB
             screenService.updateScreenInDB(screenId, screenEntryDTO);

@@ -1,7 +1,7 @@
-package com.example.TicketFlix.Service;
+package com.example.TicketFlix.service;
 
-import com.example.TicketFlix.Models.User;
-import com.example.TicketFlix.Repository.UserRepository;
+import com.example.TicketFlix.models.User;
+import com.example.TicketFlix.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;

@@ -1,4 +1,4 @@
-package com.example.TicketFlix.Service;
+package com.example.TicketFlix.service;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -40,9 +40,9 @@ public class JwtService {
             secretKey = Base64.getEncoder().encodeToString(keyBytes);
             log.warn("Generated random JWT secret key. This should be configured properly in production.");
         }
-        
-        byte[] keyBytes = Base64.getDecoder().decode(secretKey);
-        return Keys.hmacShaKeyFor(keyBytes);
+
+        // The secret key in config is likely a plain string, not Base64 encoded
+        return Keys.hmacShaKeyFor(secretKey.getBytes());
     }
 
     public String generateAccessToken(String email, int userId, String role) {
